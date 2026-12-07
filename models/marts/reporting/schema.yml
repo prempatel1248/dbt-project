@@ -1,0 +1,130 @@
+version: 2
+
+models:
+  - name: product_performance
+    description: "Product-level sales, discount, ranking, margin, and inventory metrics for performance analysis."
+    config:
+      meta:
+        owner: 'data-eng@streamcart.com'
+        contains_pii: true
+        refresh_frequency: 'daily'
+    columns:
+      - name: product_id
+        description: "Stable identifier of the product."
+      - name: product_name
+        description: "Standardized product name."
+      - name: category
+        description: "Product category used for grouping and ranking."
+      - name: sub_category
+        description: "Product subcategory."
+      - name: brand
+        description: "Product brand."
+      - name: margin_pct
+        description: "Gross margin percentage calculated from product pricing."
+      - name: is_low_stock
+        description: "Whether available inventory is at or below its reorder level."
+      - name: total_units_sold
+        description: "Units sold across successful order lines."
+      - name: total_net_revenue
+        description: "Net revenue from successful order lines for the product."
+      - name: avg_discount_pct
+        description: "Average discount percentage across successful order lines."
+      - name: revenue_rank
+        description: "Product's descending net-revenue rank within its category."
+      - name: qty_on_hand
+        description: "Current product inventory quantity."
+      - name: reorder_level
+        description: "Inventory threshold at which the product is considered low stock."
+      - name: warehouse_code
+        description: "Code of the warehouse holding the product inventory."
+
+  - name: monthly_revenue_summary
+    description: "Monthly successful-order revenue and discount totals, with the top-performing category and channel."
+    config:
+      meta:
+        owner: 'data-eng@streamcart.com'
+        contains_pii: true
+        refresh_frequency: 'daily'
+    columns:
+      - name: order_year
+        description: "Calendar year of the summarized orders."
+      - name: order_month
+        description: "Calendar month number of the summarized orders."
+      - name: total_orders
+        description: "Count of distinct successful orders in the month."
+      - name: total_gross_revenue
+        description: "Gross revenue from successful orders before discounts."
+      - name: total_net_revenue
+        description: "Net revenue from successful orders after discounts."
+      - name: total_discount_amount
+        description: "Total gross-to-net revenue reduction for successful orders."
+      - name: avg_discount_pct
+        description: "Average discount percentage across successful order lines."
+      - name: top_category
+        description: "Product category with the highest net revenue in the month."
+      - name: top_channel
+        description: "Sales channel with the greatest number of successful orders in the month."
+
+  - name: channel_revenue_pivot
+    description: "Daily successful net revenue pivoted into one column per supported sales channel."
+    config:
+      meta:
+        owner: 'data-eng@streamcart.com'
+        contains_pii: true
+        refresh_frequency: 'daily'
+    columns:
+      - name: order_date
+        description: "Calendar date for the channel revenue totals."
+      - name: revenue_mobile_app
+        description: "Successful net revenue attributed to the mobile app channel."
+      - name: revenue_web
+        description: "Successful net revenue attributed to the web channel."
+      - name: revenue_partner_api
+        description: "Successful net revenue attributed to the partner API channel."
+
+  - name: channel_performance_summary
+    description: "Daily channel-level order outcomes, success rate, revenue, average order value, and leading payment method."
+    config:
+      meta:
+        owner: 'data-eng@streamcart.com'
+        contains_pii: true
+        refresh_frequency: 'daily'
+    columns:
+      - name: order_date
+        description: "Calendar date of the channel activity."
+      - name: channel
+        description: "Normalized sales channel."
+      - name: total_orders
+        description: "Count of distinct orders observed for the channel and date."
+      - name: successful_orders
+        description: "Count of distinct orders with successful payment."
+      - name: cancelled_orders
+        description: "Count of distinct orders with failed payment."
+      - name: success_rate_pct
+        description: "Successful orders as a percentage of all channel orders."
+      - name: total_gross_revenue
+        description: "Gross revenue from successful channel orders before discounts."
+      - name: total_net_revenue
+        description: "Net revenue from successful channel orders after discounts."
+      - name: avg_order_value
+        description: "Net revenue per successful channel order."
+      - name: most_used_payment_method
+        description: "Payment method used by the greatest number of distinct orders for the channel and date."
+
+  - name: category_revenue_pivot
+    description: "Customer-level successful net revenue pivoted across the configured product categories."
+    config:
+      meta:
+        owner: 'data-eng@streamcart.com'
+        contains_pii: true
+        refresh_frequency: 'daily'
+    columns:
+      - name: customer_id
+        description: "Stable identifier of the customer whose category revenue is summarized."
+      - name: electronics_revenue
+        description: "Successful net revenue attributed to Electronics orders for the customer."
+      - name: apparel_revenue
+        description: "Successful net revenue attributed to Apparel orders for the customer."
+      - name: home_goods_revenue
+        description: "Successful net revenue attributed to Home Goods orders for the customer."
+ 

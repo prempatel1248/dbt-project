@@ -1,0 +1,132 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: Cleans and transforms raw order events into structured order-line records. Handles event deduplication, date parsing, amount cleaning, discount validation and customer information standardisation.
+
+    columns: 
+      - name: net_amount
+        description: Order-line amount after applying the discount.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 1000000
+      
+      - name: email
+        descrpition: Customer email address.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_match_regex:
+              regex: '^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$'
+      
+      - name: event_id
+        description: Unique identifier of the original order event.
+        data_tests:
+          - unique
+          - not_null
+      
+      - name: order_id
+        description: Identifier of the customer order.
+
+      - name: order_date
+        description: Date on which the order was placed.
+
+      
+      - name: event_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - order_placed
+                  - order_cancelled
+                  - add_to_cart
+                  - checkout
+                  - page_view
+      
+      - name: payment_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - success
+                  - failed
+                  - pending
+
+      - name: currency_code
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - INR
+                  - USD
+                  - GBP
+                  - AED
+                  - EUR
+          - valid_currency
+      
+      - name: quantity
+        description: Number of units of the product in the order line.
+        data_tests:
+          - not_null
+
+      - name: customer_id
+        description: Identifier of the customer who placed the order.
+        data_tests:
+          - not_null
+
+      - name: product_id
+        description: Identifier of the product in the order line.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+        
+      - name: unit_price
+        description: Cleaned price of one product unit.
+
+  
+
+  - name: stg_products
+    description: Cleans raw product data, handles duplicate product records, standardises product attributes and prepares inventory and pricing information for downstream models.
+    
+    columns:
+      - name: margin_pct
+        description: Product gross margin expressed as a percentage.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 100
+      
+      # - name: list_price
+      #   descrption: Product list price.
+      #   data_tests:
+      #     - dbt_utils.expression_is_true:
+      #         expression: 'list_price >= cost_price'
+
+      - name: product_id
+        description: Unique identifier of the product.
+        data_tests:
+          - unique
+          - not_null
+      
+      - name: product_name
+        description: Name of the product.
+      
+      - name: category
+        description: Main category to which the product belongs.
+      
+      - name: list_price
+        description: Selling price of the product before discounts.
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "list_price >= cost_price"
+      
+      - name: cost_price
+        description: Cost incurred to acquire or produce the product.
+      
+      - name: is_available
+        description: Indicates whether the product is available for sale.
+      
+      - name: qty_on_hand
+        description: Current inventory quantity available.

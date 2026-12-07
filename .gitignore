@@ -1,0 +1,15 @@
+
+# dbt credentials
+profiles.yml
+
+# Environment variables
+.env
+
+# Python
+*.pyc
+__pycache__/
+
+# dbt generated files
+logs/
+target/
+dbt_packages/

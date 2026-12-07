@@ -1,0 +1,49 @@
+version: 2
+
+sources:
+  - name: raw_streamcart
+    database: DBT_STREAMCART_DB
+    schema: RAW_STREAMCART
+
+    description: >
+      Raw JSON data ingestion from StreamCart's omni-channel retail platform.
+    
+    tables:
+      - name: raw_orders
+
+        description: >
+          Contains raw customer order events stored as nested JSON in the data column.
+        
+        loaded_at_field: _loaded_at
+
+        config:
+          freshness:
+            warn_after:
+              count: 12
+              period: hour
+            error_after:
+              count: 24
+              period: hour
+        
+        columns:
+          - name: data
+            description: Nested JSON containing order, customer, item and payment information.
+
+          - name: _loaded_at
+            descrpition: Timestamp when the order event was loaded into Snowflake.
+          
+          - name: _source
+            descrpition: Source system that generated the order event.
+
+
+      - name: raw_products
+
+        description: >
+          Contains raw product catalogue and inventory information stored as nested JSON
+        
+        columns:
+          - name: data
+            descrption: Nested JSON containing product, pricing, specification and stock information.
+
+          - name: _loaded_at
+            descrption: Timestamp when the product record was loaded into Snowflake.
